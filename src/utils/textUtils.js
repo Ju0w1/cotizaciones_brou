@@ -49,6 +49,35 @@ function getCurrencyVariants(currencyCode) {
  * @returns {Object|null} - Objeto con la cotización o null si no se encuentra
  */
 function findCurrencyByCode(rates, currencyCode) {
+  const code = currencyCode.toUpperCase();
+  
+  // Caso especial para USD: retornar tanto dolar como dolar_brou
+  if (code === 'USD') {
+    const result = {};
+    let found = false;
+    
+    // Buscar variantes de "dolar" (sin "brou")
+    const dolarKeys = Object.keys(rates).filter(key => 
+      (key.includes('dolar') || key.includes('dollar')) && 
+      !key.includes('brou')
+    );
+    
+    // Buscar variantes de "dolar_brou"
+    const dolarBrouKeys = Object.keys(rates).filter(key => 
+      (key.includes('dolar') || key.includes('dollar')) && 
+      key.includes('brou')
+    );
+    
+    // Agregar todas las variantes encontradas
+    [...dolarKeys, ...dolarBrouKeys].forEach(key => {
+      result[key] = rates[key];
+      found = true;
+    });
+    
+    return found ? result : null;
+  }
+  
+  // Para otras monedas, usar la lógica original
   const variants = getCurrencyVariants(currencyCode);
   
   for (const variant of variants) {
